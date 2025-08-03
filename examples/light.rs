@@ -13,6 +13,7 @@ use bevy::{
     },
     window::WindowResized,
 };
+use bevy::render::camera::ImageRenderTarget;
 use bevy_egui::*;
 use solis_2d::prelude::*;
 
@@ -26,13 +27,13 @@ pub fn main() {
                 }),
                 ..default()
             }),
-            bevy_egui::EguiPlugin,
+            bevy_egui::EguiPlugin::default(),
             SolisPlugin::default(),
-            FrameTimeDiagnosticsPlugin,
+            FrameTimeDiagnosticsPlugin::default(),
         ))
         .add_systems(Startup, (setup, spawn_info_box))
         .add_systems(
-            Update,
+            EguiPrimaryContextPass,
             (
                 update,
                 scroll,
@@ -106,7 +107,7 @@ fn sync_size(
         return;
     }
 
-    let Ok(win_size) = window.get_single().map(|win| win.size()) else {
+    let Ok(win_size) = window.single().map(|win| win.size()) else {
         return;
     };
 
@@ -133,7 +134,7 @@ fn setup(mut cmd: Commands, server: Res<AssetServer>, mut images: ResMut<Assets<
     cmd.spawn((
         Camera2d,
         Camera {
-            target: RenderTarget::Image(image_handle),
+            target: RenderTarget::Image(ImageRenderTarget::from(image_handle)),
             ..default()
         },
         RenderLayers::layer(3),
@@ -192,14 +193,14 @@ fn setup(mut cmd: Commands, server: Res<AssetServer>, mut images: ResMut<Assets<
     ));
 }
 
-fn config(mut gi_config: Query<&mut RadianceConfig>, mut egui: EguiContexts) {
-    let Ok(mut cfg) = gi_config.get_single_mut() else {
-        return;
+fn config(mut gi_config: Query<&mut RadianceConfig>, mut egui: EguiContexts) -> Result {
+    let Ok(mut cfg) = gi_config.single_mut() else {
+        return Ok(());
     };
 
     egui::Window::new("Gi Config")
         .anchor(egui::Align2::RIGHT_TOP, [0., 0.])
-        .show(egui.ctx_mut(), |ui| {
+        .show(egui.ctx_mut()?, |ui| {
             ui.label("probe stride");
             ui.add(egui::Slider::new(&mut cfg.probe_base, (1)..=16));
             ui.label("cascade count");
@@ -240,6 +241,8 @@ fn config(mut gi_config: Query<&mut RadianceConfig>, mut egui: EguiContexts) {
                 "OCCLUDER_NORMAL",
             );
         });
+
+    Ok(())
 }
 
 fn to_bevy_color(color: egui::Rgba) -> LinearRgba {
@@ -262,14 +265,14 @@ fn diagnostics(
     mut egui: EguiContexts,
     diagnostics: Res<DiagnosticsStore>,
     mut timings: Local<Timings>,
-) {
+) -> Result {
     let Some(fps_time) = diagnostics.get_measurement(&FrameTimeDiagnosticsPlugin::FPS) else {
-        return;
+        return Ok(());
     };
 
     let Some(frame_time) = diagnostics.get_measurement(&FrameTimeDiagnosticsPlugin::FRAME_TIME)
     else {
-        return;
+        return Ok(());
     };
 
     timings.acc_fps += fps_time.value;
@@ -286,10 +289,12 @@ fn diagnostics(
 
     egui::Window::new("Diagnostics")
         .anchor(egui::Align2::RIGHT_BOTTOM, [0., 0.])
-        .show(egui.ctx_mut(), |ui| {
+        .show(egui.ctx_mut()?, |ui| {
             ui.label(format!("FPS: {:.3}", timings.avg_fps));
             ui.label(format!("FRAME: {:.2}ms", timings.avg_frame));
         });
+
+    Ok(())
 }
 
 fn flag_checkbox(bit: GiFlags, ui: &mut egui::Ui, flags: &mut GiFlags, label: &str) {
@@ -345,13 +350,13 @@ fn spawn_light(
     inputs: Res<ButtonInput<MouseButton>>,
     mut egui: EguiContexts,
     server: Res<AssetServer>,
-) {
-    let Ok((mut emitter, transform)) = light.get_single_mut() else {
-        return;
+) -> Result {
+    let Ok((mut emitter, transform)) = light.single_mut() else {
+        return Ok(());
     };
 
-    if egui.ctx_mut().is_pointer_over_area() {
-        return;
+    if egui.ctx_mut()?.is_pointer_over_area() {
+        return Ok(());
     }
 
     if inputs.just_pressed(MouseButton::Left) {
@@ -381,6 +386,8 @@ fn spawn_light(
             transform.clone(),
         ));
     }
+
+    Ok(())
 }
 
 fn clear(
@@ -391,7 +398,7 @@ fn clear(
     if inputs.just_pressed(KeyCode::KeyR) {
         emitters
             .iter()
-            .for_each(|entity| cmd.entity(entity).despawn_recursive());
+            .for_each(|entity| cmd.entity(entity).despawn());
     }
 }
 
@@ -405,7 +412,7 @@ fn scroll(
         return;
     };
 
-    let Ok(mut emitter) = emitters.get_single_mut() else {
+    let Ok(mut emitter) = emitters.single_mut() else {
         return;
     };
 
@@ -442,17 +449,18 @@ fn move_camera(mut camera: Query<&mut Transform, With<Camera>>, inputs: Res<Butt
 
 fn move_light(
     window: Query<&Window>,
-    camera: Query<Entity, (With<Camera2d>, With<MainCamera>)>,
+    camera: Single<Entity, (With<Camera2d>, With<MainCamera>)>,
     light: Query<Entity, With<FollowMouse>>,
     mut transforms: Query<&mut Transform>,
 ) {
-    let Ok(window) = window.get_single() else {
+    let camera = *camera;
+    let Ok(window) = window.single() else {
         return;
     };
 
     let Some(cursor_pos) = window.cursor_position().map(|pos| {
         let offset = transforms
-            .get(camera.single())
+            .get(camera)
             .unwrap()
             .translation
             .truncate();
@@ -461,9 +469,9 @@ fn move_light(
         return;
     };
 
-    let scale = transforms.get(camera.single()).unwrap().scale.x;
+    let scale = transforms.get(camera).unwrap().scale.x;
     let Some(mut light_transform) = light
-        .get_single()
+        .single()
         .ok()
         .map(|entity| transforms.get_mut(entity).ok())
         .flatten()

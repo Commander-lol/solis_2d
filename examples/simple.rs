@@ -12,13 +12,13 @@ pub fn main() {
                 }),
                 ..default()
             }),
-            bevy_egui::EguiPlugin,
+            bevy_egui::EguiPlugin::default(),
             SolisPlugin::default(),
-            FrameTimeDiagnosticsPlugin,
+            FrameTimeDiagnosticsPlugin::default(),
         ))
         .add_systems(Startup, (setup, spawn_info_box))
         .add_systems(
-            Update,
+            EguiPrimaryContextPass,
             (scroll, move_camera, move_light, spawn_light, clear, config),
         )
         .run();
@@ -64,14 +64,14 @@ fn setup(mut cmd: Commands) {
     ));
 }
 
-fn config(mut gi_config: Query<&mut RadianceConfig>, mut egui: EguiContexts) {
-    let Ok(mut cfg) = gi_config.get_single_mut() else {
-        return;
+fn config(mut gi_config: Query<&mut RadianceConfig>, mut egui: EguiContexts) -> Result {
+    let Ok(mut cfg) = gi_config.single_mut() else {
+        return Ok(());
     };
 
     egui::Window::new("Gi Config")
         .anchor(egui::Align2::RIGHT_TOP, [0., 0.])
-        .show(egui.ctx_mut(), |ui| {
+        .show(egui.ctx_mut()?, |ui| {
             ui.label("probe stride");
             ui.add(egui::Slider::new(&mut cfg.probe_base, (1)..=16));
             ui.label("cascade count");
@@ -112,6 +112,8 @@ fn config(mut gi_config: Query<&mut RadianceConfig>, mut egui: EguiContexts) {
                 "OCCLUDER_NORMAL",
             );
         });
+
+    Ok(())
 }
 
 fn to_bevy_color(color: egui::Rgba) -> LinearRgba {
@@ -137,13 +139,13 @@ fn spawn_light(
     inputs: Res<ButtonInput<MouseButton>>,
     mut egui: EguiContexts,
     server: Res<AssetServer>,
-) {
-    let Ok((mut emitter, transform)) = light.get_single_mut() else {
-        return;
+) -> Result {
+    let Ok((mut emitter, transform)) = light.single_mut() else {
+        return Ok(());
     };
 
-    if egui.ctx_mut().is_pointer_over_area() {
-        return;
+    if egui.ctx_mut()?.is_pointer_over_area() {
+        return Ok(());
     }
 
     if inputs.just_pressed(MouseButton::Left) {
@@ -174,7 +176,9 @@ fn spawn_light(
             Sprite::from_image(server.load("lamp.png")),
             transform.clone(),
         ));
-    }
+    };
+
+    Ok(())
 }
 
 fn clear(
@@ -185,7 +189,7 @@ fn clear(
     if inputs.just_pressed(KeyCode::KeyR) {
         emitters
             .iter()
-            .for_each(|entity| cmd.entity(entity).despawn_recursive());
+            .for_each(|entity| cmd.entity(entity).despawn());
     }
 }
 
@@ -199,7 +203,7 @@ fn scroll(
         return;
     };
 
-    let Ok(mut emitter) = emitters.get_single_mut() else {
+    let Ok(mut emitter) = emitters.single_mut() else {
         return;
     };
 
@@ -216,7 +220,7 @@ fn scroll(
 }
 
 fn move_camera(mut camera: Query<&mut Transform, With<Camera>>, inputs: Res<ButtonInput<KeyCode>>) {
-    let Ok(mut transform) = camera.get_single_mut() else {
+    let Ok(mut transform) = camera.single_mut() else {
         return;
     };
 
@@ -238,28 +242,25 @@ fn move_camera(mut camera: Query<&mut Transform, With<Camera>>, inputs: Res<Butt
 
 fn move_light(
     window: Query<&Window>,
-    camera: Query<Entity, With<Camera2d>>,
+    camera: Single<Entity, With<Camera2d>>,
     light: Query<Entity, With<FollowMouse>>,
     mut transforms: Query<&mut Transform>,
 ) {
-    let Ok(window) = window.get_single() else {
+    let camera = *camera;
+    let Ok(window) = window.single() else {
         return;
     };
 
     let Some(cursor_pos) = window.cursor_position().map(|pos| {
-        let offset = transforms
-            .get(camera.single())
-            .unwrap()
-            .translation
-            .truncate();
+        let offset = transforms.get(camera).unwrap().translation.truncate();
         (pos - Vec2::new(window.width() / 2., window.height() / 2.)) * Vec2::new(1., -1.) + offset
     }) else {
         return;
     };
 
-    let scale = transforms.get(camera.single()).unwrap().scale.x;
+    let scale = transforms.get(camera).unwrap().scale.x;
     let Some(mut light_transform) = light
-        .get_single()
+        .single()
         .ok()
         .map(|entity| transforms.get_mut(entity).ok())
         .flatten()
