@@ -750,6 +750,7 @@ dependencies = [
  "bevy_image",
  "bevy_input",
  "bevy_input_focus",
+ "bevy_log",
  "bevy_math",
  "bevy_platform",
  "bevy_ptr",
@@ -4523,7 +4524,7 @@ dependencies = [
 
 [[package]]
 name = "solis_2d"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "bevy",
  "bevy_egui",

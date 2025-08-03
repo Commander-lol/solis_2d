@@ -45,10 +45,6 @@ impl Plugin for SolisPlugin {
         #[cfg(debug_assertions)]
         app.add_systems(Last, watch.run_if(on_timer(Duration::from_millis(50))));
 
-        app.add_systems(
-            PostUpdate,
-            check_visibility::<With<Emitter>>.in_set(VisibilitySystems::CheckVisibility),
-        );
         // ---------------
         // fix later
         // bevy's wgsl definition do not work with embedded assets

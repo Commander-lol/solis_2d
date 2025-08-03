@@ -1,7 +1,4 @@
-use bevy::{
-    diagnostic::FrameTimeDiagnosticsPlugin,
-    input::mouse::MouseWheel, prelude::*,
-};
+use bevy::{diagnostic::FrameTimeDiagnosticsPlugin, input::mouse::MouseWheel, prelude::*};
 use bevy_egui::*;
 use solis_2d::prelude::*;
 
@@ -41,8 +38,7 @@ fn setup(mut cmd: Commands) {
             hdr: true,
             ..default()
         },
-        Transform::from_translation(Vec3::new(0.0, 0.0, 5.0))
-                .looking_at(Vec3::default(), Vec3::Y),
+        Transform::from_translation(Vec3::new(0.0, 0.0, 5.0)).looking_at(Vec3::default(), Vec3::Y),
         RadianceConfig::default(),
     ));
 
@@ -117,7 +113,6 @@ fn config(mut gi_config: Query<&mut RadianceConfig>, mut egui: EguiContexts) {
             );
         });
 }
-
 
 fn to_bevy_color(color: egui::Rgba) -> LinearRgba {
     LinearRgba::from_f32_array(color.to_array())
@@ -277,7 +272,6 @@ fn move_light(
 }
 
 fn spawn_info_box(mut cmd: Commands) {
-
     let mut node = Node::DEFAULT;
     node.width = Val::Percent(100.);
     node.height = Val::Percent(100.);

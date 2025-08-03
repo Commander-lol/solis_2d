@@ -1,4 +1,5 @@
 use crate::{constant::SDF_FORMAT, view::GiGpuConfig};
+use bevy::render::view::VisibilityClass;
 use bevy::{
     core_pipeline::fullscreen_vertex_shader::fullscreen_shader_vertex_state,
     prelude::*,
@@ -78,6 +79,7 @@ pub enum SdfShape {
 }
 
 #[derive(Component, Clone)]
+#[require(VisibilityClass)]
 pub struct Emitter {
     pub intensity: f32,
     pub color: Color,

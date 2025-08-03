@@ -45,8 +45,6 @@ impl render_graph::ViewNode for LightNode {
         >,
         world: &'w World,
     ) -> Result<(), NodeRunError> {
-
-
         if disabled {
             return Ok(());
         }

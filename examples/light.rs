@@ -1,6 +1,7 @@
 use bevy::{
     core_pipeline::tonemapping::Tonemapping,
     diagnostic::{DiagnosticsStore, FrameTimeDiagnosticsPlugin},
+    image::ImageSampler,
     input::mouse::MouseWheel,
     prelude::*,
     render::{
@@ -11,7 +12,6 @@ use bevy::{
         view::RenderLayers,
     },
     window::WindowResized,
-    image::ImageSampler,
 };
 use bevy_egui::*;
 use solis_2d::prelude::*;
@@ -119,8 +119,7 @@ fn setup(mut cmd: Commands, server: Res<AssetServer>, mut images: ResMut<Assets<
     let image_handle = images.add(create_image(Vec2::new(1024., 1024.)));
     cmd.spawn((
         Camera2d,
-        Transform::from_translation(Vec3::new(0.0, 0.0, 5.0))
-                .looking_at(Vec3::default(), Vec3::Y),
+        Transform::from_translation(Vec3::new(0.0, 0.0, 5.0)).looking_at(Vec3::default(), Vec3::Y),
         Camera {
             clear_color: Color::BLACK.into(),
             hdr: true,

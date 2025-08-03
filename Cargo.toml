@@ -18,7 +18,7 @@ opt-level = 3
 
 [dependencies]
 bevy = { version = "0.16", default-features = false, features = [
-  "bevy_sprite", "bevy_window",
+  "bevy_sprite", "bevy_window", "bevy_log"
 ] }
 bitflags = "2.5.0"
 bytemuck = "1.15.0"
@@ -32,6 +32,7 @@ bevy = { version = "0.16", default-features = false, features = [
   "bevy_sprite",
   "bevy_ui",
   "bevy_asset",
+  "bevy_log",
   "png",
   "wayland",
 ] }
