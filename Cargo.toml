@@ -3,7 +3,7 @@ name = "solis_2d"
 authors = ["Lorenz Mielke"]
 description = "2D global illumination with optimized radiance cascade"
 keywords = ["illumination", "bevy", "light", "graphics", "shader"]
-version = "0.1.1"
+version = "0.2.0"
 edition = "2021"
 repository = "https://github.com/Lommix/solis_2d"
 license = "MIT OR Apache-2.0"
@@ -17,18 +17,18 @@ opt-level = 1
 opt-level = 3
 
 [dependencies]
-bevy = { version = "0.15", default-features = false, features = [
+bevy = { version = "0.16", default-features = false, features = [
   "bevy_sprite", "bevy_window",
 ] }
 bitflags = "2.5.0"
 bytemuck = "1.15.0"
-rand = "0.8.5"
+rand = "0.9"
 
 [dev-dependencies]
-bevy_egui = "0.32"
-egui_extras = { version = "0.30", features = ["all_loaders"] }
+bevy_egui = "0.35"
+egui_extras = { version = "0.32", features = ["all_loaders"] }
 image = "0.25.2"
-bevy = { version = "0.15", default-features = false, features = [
+bevy = { version = "0.16", default-features = false, features = [
   "bevy_sprite",
   "bevy_ui",
   "bevy_asset",
