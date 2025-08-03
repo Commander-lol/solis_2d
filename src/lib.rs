@@ -10,12 +10,10 @@ use bevy::{
         extract_component::ExtractComponentPlugin,
         render_graph::{RenderGraphApp, ViewNodeRunner},
         render_resource::Source,
-        view::{check_visibility, VisibilitySystems},
         Render, RenderApp, RenderSet,
     },
     time::common_conditions::on_timer,
 };
-use sdf::Emitter;
 use std::{path::PathBuf, time::Duration};
 
 mod constant;

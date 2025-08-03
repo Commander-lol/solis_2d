@@ -57,8 +57,7 @@ impl render_graph::ViewNode for LightNode {
         let gpu_imges = world.resource::<RenderAssets<GpuImage>>();
 
         let normal_view = normal
-            .map(|n| gpu_imges.get(&n.0).map(|t| &t.texture_view))
-            .flatten()
+            .and_then(|n| gpu_imges.get(&n.0).map(|t| &t.texture_view))
             .unwrap_or(&radiance_targets.fallback.default_view);
 
         // ------------------------------------
@@ -115,7 +114,7 @@ impl render_graph::ViewNode for LightNode {
         // create sdf texture
 
         let sdf_bind_group = render_context.render_device().create_bind_group(
-            Some("sdf_bind_group".into()),
+            Some("sdf_bind_group"),
             &sdf_pipeline.layout,
             &BindGroupEntries::sequential((
                 view_uniform_binding.clone(),
@@ -126,7 +125,7 @@ impl render_graph::ViewNode for LightNode {
         );
         {
             let mut render_pass = render_context.begin_tracked_render_pass(RenderPassDescriptor {
-                label: Some("sdf_pass".into()),
+                label: Some("sdf_pass"),
                 color_attachments: &[Some(RenderPassColorAttachment {
                     view: &radiance_targets.sdf.default_view,
                     resolve_target: None,
@@ -158,7 +157,7 @@ impl render_graph::ViewNode for LightNode {
             };
 
             let cascade_bind_group = render_context.render_device().create_bind_group(
-                Some("cascade_bind_group".into()),
+                Some("cascade_bind_group"),
                 &radiance_pipline.cascade_layout,
                 &BindGroupEntries::sequential((
                     &radiance_targets.sdf.default_view,
@@ -171,7 +170,7 @@ impl render_graph::ViewNode for LightNode {
             );
 
             let mut render_pass = render_context.begin_tracked_render_pass(RenderPassDescriptor {
-                label: Some("cascade_pass".into()),
+                label: Some("cascade_pass"),
                 color_attachments: &[Some(RenderPassColorAttachment {
                     view: current_target,
                     resolve_target: None,
@@ -191,7 +190,7 @@ impl render_graph::ViewNode for LightNode {
         // ---------------------------------------------------------------
         // mipmap
         let mipmap_bind_group = render_context.render_device().create_bind_group(
-            Some("mipmap_bind_group".into()),
+            Some("mipmap_bind_group"),
             &radiance_pipline.mipmap_layout,
             &BindGroupEntries::sequential((
                 if config.cascade_count % 2 == 0 {
@@ -204,7 +203,7 @@ impl render_graph::ViewNode for LightNode {
         );
         {
             let mut render_pass = render_context.begin_tracked_render_pass(RenderPassDescriptor {
-                label: Some("mipmap_pass".into()),
+                label: Some("mipmap_pass"),
                 color_attachments: &[Some(RenderPassColorAttachment {
                     view: &radiance_targets.mipmap.default_view,
                     resolve_target: None,
@@ -224,7 +223,7 @@ impl render_graph::ViewNode for LightNode {
         // composite
 
         let composite_bind_group = render_context.render_device().create_bind_group(
-            Some("composite_bind_group".into()),
+            Some("composite_bind_group"),
             &radiance_pipline.composite_layout,
             &BindGroupEntries::sequential((
                 post_process.source,
@@ -241,9 +240,9 @@ impl render_graph::ViewNode for LightNode {
 
         {
             let mut render_pass = render_context.begin_tracked_render_pass(RenderPassDescriptor {
-                label: Some("composite_pass".into()),
+                label: Some("composite_pass"),
                 color_attachments: &[Some(RenderPassColorAttachment {
-                    view: &post_process.destination,
+                    view: post_process.destination,
                     resolve_target: None,
                     ops: Operations::default(),
                 })],

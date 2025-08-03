@@ -29,9 +29,9 @@ pub struct RadiancePipeline {
 impl FromWorld for RadiancePipeline {
     fn from_world(world: &mut World) -> Self {
         let render_device = world.resource::<RenderDevice>();
-        let cascade_layout = create_cascade_layout(&render_device);
-        let composite_layout = create_composite_layout(&render_device);
-        let mipmap_layout = create_mipmap_layout(&render_device);
+        let cascade_layout = create_cascade_layout(render_device);
+        let composite_layout = create_composite_layout(render_device);
+        let mipmap_layout = create_mipmap_layout(render_device);
         let server = world.resource_ref::<AssetServer>();
         let cascade_shader = server.load("embedded://solis_2d/shaders/cascade.wgsl");
         let composite_shader = server.load("embedded://solis_2d/shaders/composite.wgsl");
@@ -123,7 +123,7 @@ impl FromWorld for RadiancePipeline {
 }
 
 fn create_composite_layout(render_device: &RenderDevice) -> BindGroupLayout {
-    return render_device.create_bind_group_layout(
+    render_device.create_bind_group_layout(
         "composite_layout",
         &BindGroupLayoutEntries::sequential(
             ShaderStages::FRAGMENT,
@@ -148,10 +148,10 @@ fn create_composite_layout(render_device: &RenderDevice) -> BindGroupLayout {
                 uniform_buffer::<GiGpuConfig>(false),
             ),
         ),
-    );
+    )
 }
 fn create_cascade_layout(render_device: &RenderDevice) -> BindGroupLayout {
-    return render_device.create_bind_group_layout(
+    render_device.create_bind_group_layout(
         "cascade_layout",
         &BindGroupLayoutEntries::sequential(
             ShaderStages::FRAGMENT,
@@ -168,11 +168,11 @@ fn create_cascade_layout(render_device: &RenderDevice) -> BindGroupLayout {
                 uniform_buffer::<Probe>(true),
             ),
         ),
-    );
+    )
 }
 
 fn create_mipmap_layout(render_device: &RenderDevice) -> BindGroupLayout {
-    return render_device.create_bind_group_layout(
+    render_device.create_bind_group_layout(
         "mipmap_layout",
         &BindGroupLayoutEntries::sequential(
             ShaderStages::FRAGMENT,
@@ -181,7 +181,7 @@ fn create_mipmap_layout(render_device: &RenderDevice) -> BindGroupLayout {
                 uniform_buffer::<GiGpuConfig>(false),
             ),
         ),
-    );
+    )
 }
 
 #[derive(ShaderType, Debug, Clone, Copy)]
